@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>¿Sales conmigo?</title>
+<style>
+  :root{
+    --bg1:#5b5de6; --bg2:#9a6ce0; --card:#fff; --yes:#ff7070; --no:#6d6d6d;
+    --pill1:#ff9bbd50; --pill2:#7ad3ff40; --pill3:#ffe38a40;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:system-ui,Segoe UI,Roboto,Arial}
+  body{
+    display:grid;place-items:center;padding:18px;overflow:hidden;
+    background:
+      radial-gradient(900px 500px at 15% 15%, var(--pill1), transparent 60%),
+      radial-gradient(900px 500px at 85% 20%, var(--pill2), transparent 60%),
+      radial-gradient(900px 600px at 50% 90%, var(--pill3), transparent 60%),
+      linear-gradient(160deg,var(--bg1),var(--bg2));
+  }
+
+  /* partículas decorativas */
+  .particles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .particles span{
+    position:absolute;font-size:18px;opacity:.7;animation:float 10s linear infinite;
+  }
+  @keyframes float{
+    0%{transform:translateY(110vh) scale(.9);opacity:0}
+    10%{opacity:.8}
+    100%{transform:translateY(-10vh) scale(1.1);opacity:0}
+  }
+
+  .card{width:min(560px,92vw);background:var(--card);border-radius:24px;
+        padding:24px 22px 28px;box-shadow:0 20px 60px #0003;text-align:center}
+  .title{font-size:28px;margin:0 0 16px;font-weight:700;font-family:Georgia,serif}
+  .frame{border-radius:18px;overflow:hidden;margin:0 auto 18px;max-width:100%}
+  .frame img{display:block;max-width:100%;height:auto}
+
+  .actions{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    position:relative;
+  }
+  button{
+    border:0;padding:12px 22px;border-radius:999px;font-size:18px;cursor:pointer;font-weight:700;
+    transition:transform .15s ease;
+  }
+  #yes{background:var(--yes);color:#fff;transform:scale(1);z-index:3}
+  #no{background:var(--no);color:#fff;z-index:3;position:relative} /* centrado al inicio */
+
+  #done{display:none}
+</style>
+</head>
+<body>
+
+  <!-- corazones y estrellas animadas -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Pantalla pregunta -->
+  <section class="card" id="ask">
+    <h1 class="title">¿Te gustaría salir conmigo? &lt;3</h1>
+    <div class="frame"><img src="pucca.png" alt="Imagen pregunta"></div>
+    <div class="actions">
+      <button id="yes">Sí</button>
+      <button id="no">No</button>
+    </div>
+  </section>
+
+  <!-- Pantalla final -->
+  <section class="card" id="done">
+    <div class="frame"><img src="final.png" alt="Imagen final"></div>
+  </section>
+
+<script>
+  const yes = document.getElementById('yes');
+  const no  = document.getElementById('no');
+  const ask = document.getElementById('ask');
+  const done= document.getElementById('done');
+
+  // partículas decorativas
+  const P = document.getElementById('particles');
+  const icons = ['✨','💖','💫','💞','⭐','💕'];
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');
+    s.textContent=icons[i%icons.length];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(8+Math.random()*6)+'s';
+    s.style.animationDelay=(-Math.random()*10)+'s';
+    s.style.filter='drop-shadow(0 2px 4px #0002)';
+    P.appendChild(s);
+  }
+
+  // crecimiento exponencial fuerte del botón Sí
+  let tries = 0;
+  function growYes(){
+    tries++;
+    const scale = Math.pow(1.5, tries); // crece rápido
+    yes.style.transform = `scale(${scale})`;
+
+    if (scale > 8) {
+      yes.style.position = 'fixed';
+      yes.style.left = '50%';
+      yes.style.top  = '50%';
+      yes.style.transform = `translate(-50%,-50%) scale(${scale})`;
+      no.style.display = 'none';
+    }
+  }
+
+  // huida del No
+  let firstMove = true;
+  function flee(e){
+    growYes();
+    if(firstMove){
+      no.style.position = 'fixed';
+      firstMove = false;
+    }
+    const pad=12, bw=no.offsetWidth, bh=no.offsetHeight;
+    const maxX=innerWidth-bw-pad, maxY=innerHeight-bh-pad;
+    const px=e?.clientX??innerWidth/2, py=e?.clientY??innerHeight/2;
+    const r=no.getBoundingClientRect();
+    let vx=r.left-px, vy=r.top-py, len=Math.hypot(vx,vy)||1;
+    let nx=r.left+(vx/len)*180+(Math.random()*80-40);
+    let ny=r.top +(vy/len)*140+(Math.random()*60-30);
+    nx=Math.max(pad,Math.min(maxX,nx));
+    ny=Math.max(pad,Math.min(maxY,ny));
+    no.style.left=nx+'px';
+    no.style.top =ny+'px';
+  }
+  ['pointermove','pointerdown','mouseenter','touchstart'].forEach(ev=>{
+    no.addEventListener(ev, flee, {passive:true});
+  });
+
+  // Sí -> pantalla final
+  yes.addEventListener('click', ()=>{
+    ask.style.display='none';
+    done.style.display='block';
+  });
+</script>
+</body>
+</html>
